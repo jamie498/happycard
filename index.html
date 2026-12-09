@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172554">
+  <title>HappyCard – Geburtstagskarten gestalten</title>
+  <style>
+    :root{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#172033;background:#f3f6ff}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;padding:32px 16px;background:radial-gradient(circle at top left,#dbeafe,transparent 45%),#f5f7fb}
+    main{max-width:980px;margin:auto}.hero{text-align:center;margin:10px 0 28px}.hero h1{font-size:clamp(2rem,5vw,3.2rem);margin:0;color:#172554}.hero p{color:#526078}
+    .layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,.9fr);gap:22px;align-items:start}
+    .panel,.preview{background:white;border:1px solid #e3e8f2;border-radius:22px;padding:24px;box-shadow:0 14px 40px #263b6412}
+    label{display:block;font-weight:650;margin:14px 0 6px}input,textarea,select{width:100%;padding:12px 13px;border:1px solid #cbd5e1;border-radius:11px;font:inherit;background:#fff}textarea{min-height:110px;resize:vertical}
+    button{border:0;border-radius:11px;padding:12px 16px;font:inherit;font-weight:700;cursor:pointer;background:#1d4ed8;color:white;margin:10px 7px 0 0}button.secondary{background:#e8eefc;color:#1e3a8a}button:hover{filter:brightness(.96)}
+    .card{min-height:320px;border-radius:18px;padding:30px;color:#172554;display:flex;flex-direction:column;justify-content:center;text-align:center;overflow-wrap:anywhere;transition:background .2s}
+    .card .emoji{font-size:2.7rem}.card h2{font-size:2rem;margin:14px 0 6px}.card p{line-height:1.55}.muted{color:#64748b;font-size:.92rem}
+    .actions{margin-top:14px}.status{min-height:1.4em;color:#166534;font-size:.92rem}
+    @media(max-width:720px){.layout{grid-template-columns:1fr}.panel,.preview{padding:18px}body{padding:20px 12px}}
+  </style>
+</head>
+<body>
+<main>
+  <header class="hero"><h1>🎉 HappyCard</h1><p>Gestalte eine persönliche Geburtstagskarte – ganz einfach.</p></header>
+  <section class="layout">
+    <form class="panel" id="cardForm">
+      <h2>Deine Karte gestalten</h2>
+      <label for="name">Name</label><input id="name" maxlength="50" placeholder="Dein Name">
+      <label for="age">Alter (optional)</label><input id="age" type="number" min="1" max="120" placeholder="z. B. 12">
+      <label for="keywords">Ideen für den Kartentext</label><input id="keywords" placeholder="z. B. Fußball, lustig, Freund">
+      <button class="secondary" type="button" id="generate">Text vorschlagen</button>
+      <label for="message">Deine Nachricht</label><textarea id="message" maxlength="500" placeholder="Deine Nachricht erscheint hier …"></textarea>
+      <label for="color">Kartenfarbe</label>
+      <select id="color"><option value="#dbeafe">Himmelblau</option><option value="#fce7f3">Rosa</option><option value="#dcfce7">Mintgrün</option><option value="#fef3c7">Gold</option><option value="#ede9fe">Lavendel</option></select>
+      <div class="actions"><button type="submit">Vorschau aktualisieren</button><button class="secondary" type="button" id="save">Karte drucken / speichern</button></div>
+      <p class="status" id="status" aria-live="polite"></p>
+    </form>
+    <section class="preview" aria-label="Kartenvorschau">
+      <h2>Vorschau</h2>
+      <article class="card" id="card">
+        <div class="emoji">🎂 🎈 🎁</div><h2 id="cardName">Dein Name</h2>
+        <p id="cardAge">Alles Gute zum Geburtstag! 🎉</p><p id="cardMessage">Deine Nachricht erscheint hier.</p>
+      </article>
+      <p class="muted">Tipp: Mit „Karte drucken / speichern“ kannst du die Karte als PDF sichern.</p>
+    </section>
+  </section>
+</main>
+<script src="app.js" defer></script>
+</body>
+</html>
