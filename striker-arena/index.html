@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#071b18"><title>STRIKER ARENA — Penalty Challenge</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap');
+:root{--bg:#071b18;--panel:#102923;--line:#24483d;--lime:#c8ff48;--muted:#9ab7a9;--white:#f4f8ef}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -10%,#174b36 0,transparent 55%),var(--bg);color:var(--white);font-family:Inter,system-ui,sans-serif;min-height:100vh}
+header{height:76px;border-bottom:1px solid #ffffff18;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(18px,5vw,70px)}
+.brand{font:900 27px 'Barlow Condensed';letter-spacing:2px}.brand span{color:var(--lime)}.topright{display:flex;gap:12px;align-items:center}.pill{border:1px solid var(--line);border-radius:99px;padding:9px 14px;color:var(--muted);font-size:12px}
+button{cursor:pointer;border:0;font:800 13px Inter;letter-spacing:.5px;border-radius:9px;padding:13px 18px;background:var(--lime);color:#102016;transition:.15s}button:hover{transform:translateY(-2px);filter:brightness(1.06)}button:disabled{opacity:.4;cursor:not-allowed;transform:none}.ghost{background:#ffffff0b;border:1px solid var(--line);color:var(--white)}
+main{max-width:1180px;margin:auto;padding:34px 22px 70px}.eyebrow{color:var(--lime);font-size:11px;font-weight:800;letter-spacing:2.5px}.hero{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:24px}.hero h1{font:900 clamp(42px,7vw,76px)/.9 'Barlow Condensed';letter-spacing:1px;margin:10px 0}.hero p{color:var(--muted);margin:12px 0 0;font-size:14px}.layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(260px,.75fr);gap:18px}
+.card{background:linear-gradient(145deg,#122e26,#0d241f);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 20px 60px #0003}.gamehead{display:flex;justify-content:space-between;align-items:center;padding:17px 20px;border-bottom:1px solid var(--line)}.gamehead strong{font:800 19px 'Barlow Condensed';letter-spacing:1px}.status{font-size:11px;color:var(--lime);font-weight:800;letter-spacing:1px}
+#pitch{display:block;width:100%;aspect-ratio:1.62;background:#123c2b;touch-action:manipulation;cursor:crosshair}.gamefoot{padding:16px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.hint{color:var(--muted);font-size:12px;line-height:1.5}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.stat{background:#ffffff08;border:1px solid var(--line);padding:12px;border-radius:10px}.stat b{display:block;font:800 27px 'Barlow Condensed';color:var(--lime)}.stat small{font-size:10px;color:var(--muted);letter-spacing:1px}
+.side{display:flex;flex-direction:column;gap:14px}.side .card{padding:19px}.side h2{font:800 23px 'Barlow Condensed';margin:0 0 13px;letter-spacing:.7px}.leaderrow{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid #ffffff12;font-size:12px}.leaderrow:last-child{border:0}.rank{color:var(--lime);font-weight:800;margin-right:9px}.muted{color:var(--muted)}.account{font-size:12px;color:var(--muted);line-height:1.6}.account input{width:100%;margin:7px 0;padding:12px;border-radius:8px;border:1px solid var(--line);background:#071b18;color:white;font:14px Inter}.account button{width:100%;margin-top:8px}.account .ghost{margin-top:8px}.notice{font-size:11px;color:var(--muted);line-height:1.5;margin-top:10px}.toast{min-height:18px;color:var(--lime);font-size:12px;margin-top:9px}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.hero{align-items:start;flex-direction:column}.topright .pill{display:none}}@media(max-width:480px){header{height:64px}.brand{font-size:23px}main{padding:25px 13px 45px}.gamefoot{padding:13px}.gamehead{padding:14px}}
+</style>
+</head>
+<body>
+<header><div class="brand">STRIKER<span>•</span>ARENA</div><div class="topright"><div class="pill">⚽ PENALTY CHALLENGE</div><button class="ghost" id="accountBtn">ACCOUNT</button></div></header>
+<main>
+<section class="hero"><div><div class="eyebrow">THE STADIUM IS YOURS</div><h1>ONE SHOT.<br>ONE GLORY.</h1><p>Überliste den Keeper. Triff ins Eck. Klettere in der Rangliste nach oben.</p></div><div class="pill">SEASON 01&nbsp; / &nbsp;PENALTY CUP</div></section>
+<div class="layout">
+<section class="card">
+ <div class="gamehead"><strong>🏟️ MATCHDAY — PENALTY SHOOTOUT</strong><span class="status" id="gameStatus">READY TO PLAY</span></div>
+ <canvas id="pitch" width="900" height="555" aria-label="Fußballtor: Klicke auf die Stelle, an die du schiessen möchtest"></canvas>
+ <div class="gamefoot"><div class="hint">ZIELEN: Klicke ins Tor, wohin du schiessen willst.<br>Auf dem Handy einfach auf die gewünschte Ecke tippen.</div><button id="shootBtn">SPIEL STARTEN →</button></div>
+ <div style="padding:0 18px 18px"><div class="stats"><div class="stat"><b id="goals">0</b><small>TORE</small></div><div class="stat"><b id="attempts">0/5</b><small>SCHÜSSE</small></div><div class="stat"><b id="accuracy">0%</b><small>TREFFERQUOTE</small></div></div></div>
+</section>
+<aside class="side">
+ <section class="card"><h2>🏆 TOP SCORERS</h2><div id="leaderboard"><div class="muted" style="font-size:12px">Lade Rangliste …</div></div><div class="notice">Die Rangliste wird verfügbar, sobald die Online-Datenbank eingerichtet ist.</div></section>
+ <section class="card account" id="accountPanel"><h2>DEIN SPIELERKONTO</h2><p class="muted">Melde dich an, um deinen Namen und deine Ergebnisse online zu speichern.</p><input id="email" type="email" placeholder="E-Mail-Adresse" autocomplete="email"><input id="password" type="password" placeholder="Passwort (mind. 6 Zeichen)" autocomplete="current-password"><button id="signup">KONTO ERSTELLEN</button><button class="ghost" id="login">ANMELDEN</button><div class="toast" id="authMessage"></div><div class="notice">Dein Passwort wird sicher vom Authentifizierungsdienst verwaltet. Teile es mit niemandem.</div></section>
+ <section class="card"><h2>HOW TO PLAY</h2><div class="hint">01 — Spiel starten.<br>02 — Klicke auf eine Stelle im Tor.<br>03 — Schiesse fünf Elfmeter.<br>04 — Melde dich an, um deinen Score zu speichern.</div></section>
+</aside>
+</div>
+</main>
+<script>
+const SUPABASE_URL = "YOUR_SUPABASE_PROJECT_URL";
+const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+let db = null, user = null, started = false, finished = false, goals = 0, attempts = 0, target = null, keeper = {x:450,y:245}, message = "Bereit für deinen ersten Elfmeter?";
+const canvas=document.getElementById('pitch'),ctx=canvas.getContext('2d');
+const $=id=>document.getElementById(id);
+if(window.supabase && SUPABASE_URL.startsWith('https://') && !SUPABASE_URL.includes('YOUR_')){db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);db.auth.getSession().then(({data})=>{user=data.session?.user||null;renderAccount()});}
+function draw(){
+ const w=900,h=555;ctx.clearRect(0,0,w,h);
+ const g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,'#1c6740');g.addColorStop(1,'#0c3829');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+ for(let i=0;i<8;i++){ctx.fillStyle=i%2?'#ffffff08':'#001d1020';ctx.fillRect(i*w/8,0,w/8,h)}
+ ctx.strokeStyle='#ffffff85';ctx.lineWidth=3;ctx.strokeRect(95,28,710,440);ctx.strokeRect(245,28,410,190);ctx.strokeRect(335,28,230,105);
+ ctx.beginPath();ctx.arc(450,218,75,0,Math.PI*2);ctx.stroke();
+ // goal
+ ctx.fillStyle='#d9e6dc';ctx.fillRect(260,26,380,12);ctx.fillRect(260,26,8,110);ctx.fillRect(632,26,8,110);
+ ctx.strokeStyle='#ffffff55';ctx.lineWidth=1;for(let x=270;x<640;x+=23){ctx.beginPath();ctx.moveTo(x,38);ctx.lineTo(x,132);ctx.stroke()}for(let y=48;y<135;y+=18){ctx.beginPath();ctx.moveTo(268,y);ctx.lineTo(636,y);ctx.stroke()}
+ // keeper
+ ctx.save();ctx.translate(keeper.x,keeper.y);ctx.fillStyle='#f4c542';ctx.beginPath();ctx.arc(0,-25,20,0,Math.PI*2);ctx.fill();ctx.fillStyle='#233eaf';ctx.fillRect(-27,-5,54,65);ctx.strokeStyle='#f1c89b';ctx.lineWidth=13;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-20,7);ctx.lineTo(-54,24);ctx.moveTo(20,7);ctx.lineTo(54,24);ctx.stroke();ctx.fillStyle='#17241f';ctx.fillRect(-23,58,17,35);ctx.fillRect(6,58,17,35);ctx.restore();
+ // player
+ ctx.fillStyle='#f3d0a3';ctx.beginPath();ctx.arc(450,460,14,0,Math.PI*2);ctx.fill();ctx.fillStyle='#e9f3ef';ctx.fillRect(434,475,32,48);ctx.fillStyle='#111';ctx.fillRect(434,520,13,23);ctx.fillRect(454,520,13,23);
+ if(target){ctx.strokeStyle='#c8ff48';ctx.lineWidth=3;ctx.beginPath();ctx.arc(target.x,target.y,17,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.moveTo(target.x-25,target.y);ctx.lineTo(target.x+25,target.y);ctx.moveTo(target.x,target.y-25);ctx.lineTo(target.x,target.y+25);ctx.stroke()}
+ ctx.fillStyle='#ffffffdd';ctx.font='700 18px Inter';ctx.textAlign='center';ctx.fillText(message,450,540);
+}
+function reset(){goals=0;attempts=0;finished=false;started=true;target=null;keeper={x:450,y:245};message='Wähle eine Ecke im Tor!';updateStats();$('gameStatus').textContent='MATCH IN PROGRESS';$('shootBtn').textContent='NEUES SPIEL ↻';draw()}
+function updateStats(){$('goals').textContent=goals;$('attempts').textContent=attempts+'/5';$('accuracy').textContent=(attempts?Math.round(goals/attempts*100):0)+'%'}
+function shoot(x,y){
+ if(!started||finished)return;
+ if(y>160||x<260||x>640){message='Ziele innerhalb des Tores!';draw();return}
+ attempts++;target={x,y};const diveX=260+Math.random()*380,diveY=45+Math.random()*80;keeper={x:diveX,y:diveY};
+ const distance=Math.hypot(x-diveX,y-diveY);const scored=distance>68;
+ if(scored){goals++;message=['TOOOOR! Was für ein Schuss!','UNHALTBAR! Weltklasse!','NETZ! Der Keeper ist geschlagen!'][Math.floor(Math.random()*3)]}
+ else message='GEHALTEN! Der Keeper war zur Stelle.';
+ updateStats();draw();
+ if(attempts>=5){finished=true;$('gameStatus').textContent='MATCH FINISHED';message='Abpfiff! '+goals+' von 5 Treffern.';setTimeout(()=>{message='Abpfiff! '+goals+' von 5 Treffern.';draw();saveScore()},450)}
+}
+canvas.addEventListener('click',e=>{const r=canvas.getBoundingClientRect();shoot((e.clientX-r.left)*900/r.width,(e.clientY-r.top)*555/r.height)});
+$('shootBtn').addEventListener('click',()=>{if(!started||finished)reset();else{message='Wähle dein nächstes Ziel!';draw()}});
+function renderAccount(){if(user){$('accountPanel').innerHTML='<h2>WILLKOMMEN, SPIELER!</h2><p class="muted">'+escapeHtml(user.email||'Angemeldet')+'</p><button class="ghost" id="logout">ABMELDEN</button><div class="toast" id="authMessage"></div>';$('logout').onclick=async()=>{await db.auth.signOut();user=null;renderAccount()}}}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function auth(mode){if(!db){$('authMessage').textContent='Online-Konto noch nicht verbunden. Siehe Einrichtungsanleitung in README.';return}const email=$('email').value.trim(),password=$('password').value;if(!email||password.length<6){$('authMessage').textContent='Bitte E-Mail und mindestens 6 Zeichen Passwort eingeben.';return}const result=mode==='signup'?await db.auth.signUp({email,password}):await db.auth.signInWithPassword({email,password});if(result.error){$('authMessage').textContent=result.error.message;return}user=result.data.user;$('authMessage').textContent=mode==='signup'?'Konto erstellt. Prüfe ggf. deine E-Mails zur Bestätigung.':'Erfolgreich angemeldet!';if(user)renderAccount()}
+$('signup').onclick=()=>auth('signup');$('login').onclick=()=>auth('login');$('accountBtn').onclick=()=>$('accountPanel').scrollIntoView({behavior:'smooth'});
+async function saveScore(){if(!user||!db){message+=' (Melde dich an, um Scores online zu speichern.)';draw();return}const {error}=await db.from('scores').insert({user_id:user.id,player_name:(user.email||'Spieler').split('@')[0].slice(0,20),goals,attempts});if(error){message+=' (Speichern fehlgeschlagen.)';draw()}else{message+=' Score gespeichert!';draw();loadLeaderboard()}}
+async function loadLeaderboard(){if(!db){$('leaderboard').innerHTML='<div class="muted" style="font-size:12px">Online-Rangliste noch nicht eingerichtet.</div>';return}const {data,error}=await db.from('scores').select('player_name,goals').order('goals',{ascending:false}).order('created_at',{ascending:true}).limit(8);if(error){$('leaderboard').innerHTML='<div class="muted" style="font-size:12px">Datenbank wird noch eingerichtet.</div>';return}$('leaderboard').innerHTML=data.length?data.map((r,i)=>'<div class="leaderrow"><span><span class="rank">#'+(i+1)+'</span>'+escapeHtml(r.player_name)+'</span><b>'+r.goals+'/5</b></div>').join(''):'<div class="muted" style="font-size:12px">Noch keine Scores. Sei der Erste!</div>'}
+draw();loadLeaderboard();
+</script>
+</body></html>
